@@ -264,10 +264,10 @@ function Tooltip({
 
   const shellLayout = useMemo(() => {
     const layouts: Record<Placement, string> = {
-      top: "relative w-fit pb-2.5",
-      bottom: "relative w-fit pt-2.5",
-      start: "relative w-fit pe-2.5",
-      end: "relative w-fit ps-2.5",
+      top: "pb-2.5",
+      bottom: "pt-2.5",
+      start: "pe-2.5",
+      end: "ps-2.5",
     };
     return [layouts[placement], classes?.placement?.[placement]];
   }, [placement, classes?.placement]);
@@ -350,7 +350,9 @@ function Tooltip({
                 className,
               )}
             >
-              <div className={twMerge(shellLayout)}>{children}</div>
+              <div className={twMerge("relative w-fit", shellLayout)}>
+                {children}
+              </div>
             </div>
           </TooltipContext.Provider>
         )}
@@ -407,12 +409,12 @@ function TooltipArrow({
 
   const placementClasses = useMemo(() => {
     const map: Record<Placement, string> = {
-      top: "absolute bottom-0 left-[calc(50%+var(--arrow-x,0px))] z-1 -translate-x-1/2 -translate-y-3/5",
+      top: "bottom-0 left-[calc(50%+var(--arrow-x,0px))] z-1 -translate-x-1/2 -translate-y-3/5",
       bottom:
-        "absolute top-0 left-[calc(50%+var(--arrow-x,0px))] z-1 -translate-x-1/2 translate-y-3/5",
+        "top-0 left-[calc(50%+var(--arrow-x,0px))] z-1 -translate-x-1/2 translate-y-3/5",
       start:
-        "absolute end-0 top-[calc(50%+var(--arrow-y,0px))] z-1 -translate-x-3/5 -translate-y-1/2 rtl:translate-x-3/5",
-      end: "absolute start-0 top-[calc(50%+var(--arrow-y,0px))] z-1 -translate-y-1/2 translate-x-3/5 rtl:-translate-x-3/5",
+        "end-0 top-[calc(50%+var(--arrow-y,0px))] z-1 -translate-x-3/5 -translate-y-1/2 rtl:translate-x-3/5",
+      end: "start-0 top-[calc(50%+var(--arrow-y,0px))] z-1 translate-x-3/5 -translate-y-1/2 rtl:-translate-x-3/5",
     };
     return map[placement];
   }, [placement]);
@@ -435,7 +437,7 @@ function TooltipArrow({
     <span
       data-name="tooltip-arrow"
       className={twMerge(
-        "block size-2.5 min-h-2.5 min-w-2.5 shrink-0 rotate-45 rounded-sm",
+        "absolute block size-2.5 min-h-2.5 min-w-2.5 shrink-0 rotate-45 rounded-sm",
         classes?.base,
         placementClasses,
         colorClasses,
