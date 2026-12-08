@@ -185,15 +185,11 @@ function computeCoords(
       top = anchor.bottom + GAP;
       break;
     case "start":
-      left = anchorRtl
-        ? anchor.right + GAP
-        : anchor.left - width - GAP;
+      left = anchorRtl ? anchor.right + GAP : anchor.left - width - GAP;
       top = anchor.centerY - height / 2;
       break;
     case "end":
-      left = anchorRtl
-        ? anchor.left - width - GAP
-        : anchor.right + GAP;
+      left = anchorRtl ? anchor.left - width - GAP : anchor.right + GAP;
       top = anchor.centerY - height / 2;
       break;
   }
@@ -258,8 +254,8 @@ function Tooltip({
 
   const transformOrigin = useMemo(() => {
     const origins: Record<Placement, string> = {
-      top: "origin-bottom rtl:origin-bottom-right",
-      bottom: "origin-top rtl:origin-top-right",
+      top: "origin-bottom",
+      bottom: "origin-top",
       start: "origin-right rtl:origin-left",
       end: "origin-left rtl:origin-right",
     };
@@ -283,8 +279,8 @@ function Tooltip({
     const anchor = getAnchorRect(anchorEl, anchorPointer);
     if (!anchor) return;
 
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
     const size = getTooltipSize(root);
     const coords = computeCoords(
       placement,
