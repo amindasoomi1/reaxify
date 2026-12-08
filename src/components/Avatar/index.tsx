@@ -5,9 +5,11 @@ import {
   createContext,
   Dispatch,
   ElementType,
-  SyntheticEvent,
   useContext,
+  useImperativeHandle,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { twMerge } from "tailwind-merge";
@@ -21,8 +23,8 @@ type AvatarProps = {
   size?: Size;
 };
 type AvatarImageProps = {
-  src: string | null | undefined;
-  alt: string | null | undefined;
+  src?: string | null;
+  alt?: string | null;
   loading?: never;
 };
 type Sizes = {
@@ -90,21 +92,43 @@ function Avatar<E extends ElementType = "div">({
   );
 }
 function AvatarImage({
+  ref,
   src,
   alt,
   className,
-  onLoad,
   ...props
 }: ComponentPropsWithoutAs<"img", AvatarImageProps>) {
+  const imgRef = useRef<HTMLImageElement>(null);
   const classes = useClasses((c) => c.avatar.image.base);
   const { isImageLoaded, setIsImageLoaded } = useContext(AvatarContext);
-  const handleLoad = (e: SyntheticEvent<HTMLImageElement>) => {
-    setIsImageLoaded(true);
-    onLoad?.(e);
-  };
-  if (!src) return null;
+
+  useImperativeHandle(ref, () => imgRef.current!, []);
+
+  useLayoutEffect(() => {
+    const img = imgRef.current;
+
+    setIsImageLoaded(false);
+
+    if (!img || !src) return;
+
+    const handleLoad = () => setIsImageLoaded(true);
+    const handleError = () => setIsImageLoaded(false);
+
+    img.addEventListener("load", handleLoad);
+    img.addEventListener("error", handleError);
+
+    if (img.complete) setIsImageLoaded(!!img.naturalWidth);
+
+    return () => {
+      setIsImageLoaded(false);
+      img.removeEventListener("load", handleLoad);
+      img.removeEventListener("error", handleError);
+    };
+  }, [src, setIsImageLoaded]);
+
   return (
     <img
+      ref={imgRef}
       src={src || undefined}
       alt={alt || undefined}
       role="img"
@@ -115,7 +139,6 @@ function AvatarImage({
         classes,
         className,
       )}
-      onLoad={handleLoad}
       {...props}
     />
   );
