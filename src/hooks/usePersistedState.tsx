@@ -1,3 +1,4 @@
+import { isServer } from "@/helpers";
 import {
   Dispatch,
   SetStateAction,
@@ -8,6 +9,7 @@ import {
 
 type Storage = "localStorage" | "sessionStorage";
 type Config = { name: string; storage?: Storage; version?: number };
+type PersistedState<T> = { state: T; version: number };
 
 export default function usePersistedState<T>(initialValue: T, config: Config) {
   const name = useMemo(() => config.name, [config.name]);
@@ -30,30 +32,27 @@ export default function usePersistedState<T>(initialValue: T, config: Config) {
   );
 
   const getItem = useCallback(() => {
+    if (isServer()) return initialValue;
     try {
       const item = window[storage].getItem(name);
-      if (!item) return undefined;
-      const parsed = JSON.parse(item) as { state: T; version: number };
-      if (parsed.version !== version) return undefined;
+      if (!item) return initialValue;
+      const parsed = JSON.parse(item) as PersistedState<T>;
+      if (parsed.version !== version) return initialValue;
       if ("state" in parsed) return parsed.state;
-      return undefined;
+      return initialValue;
     } catch (error) {
       console.error(error);
-      return undefined;
+      return initialValue;
     }
-  }, [name, storage, version]);
+  }, [name, storage, version, initialValue]);
 
-  const [state, setState] = useState(() => {
-    const value = getItem();
-    return (value as T) || initialValue;
-  });
+  const [state, setState] = useState(getItem);
 
   const setPersistedState: Dispatch<SetStateAction<T>> = useCallback(
     (value) => {
       setState((prev) => {
-        const newValue =
-          // eslint-disable-next-line
-          typeof value === "function" ? (value as Function)(prev) : value;
+        const isFunction = typeof value === "function";
+        const newValue = isFunction ? (value as (prev: T) => T)(prev) : value;
         setItem(newValue);
         return newValue;
       });
@@ -62,9 +61,9 @@ export default function usePersistedState<T>(initialValue: T, config: Config) {
   );
 
   const clearState = useCallback(() => {
-    setState(initialValue);
     window[storage].removeItem(name);
-  }, [initialValue, storage, name]);
+    setState(initialValue);
+  }, [storage, name, initialValue]);
 
   return [state, setPersistedState, clearState] as const;
 }
