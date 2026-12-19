@@ -6,7 +6,6 @@ import {
   tooltipPlacementArgType,
 } from "@/storybook/argTypes";
 import { asStaticStory } from "@/storybook/parameters";
-import { Color } from "@/types";
 import type { Meta, StoryObj } from "@storybook/react";
 import { Fragment, MouseEvent, useState } from "react";
 import Tooltip from ".";
@@ -78,41 +77,34 @@ export const Playground: Story = {
 };
 
 export const Hover = asStaticStory(function Hover() {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const open = !!anchorEl;
-
   return (
-    <Fragment>
-      <Button
-        onMouseEnter={(e) => setAnchorEl(e.currentTarget)}
-        onMouseLeave={() => setAnchorEl(null)}
-      >
-        Hover me
-      </Button>
-      <Tooltip anchorEl={anchorEl} open={open} placement="top">
-        <Tooltip.Content>Tooltip</Tooltip.Content>
-        <Tooltip.Arrow />
-      </Tooltip>
-    </Fragment>
+    <Toggle anchor triggerOn="hover">
+      <Toggle.Trigger>
+        <Button>Hover me</Button>
+      </Toggle.Trigger>
+      <Toggle.Content>
+        <Tooltip placement="top">
+          <Tooltip.Content>Tooltip</Tooltip.Content>
+          <Tooltip.Arrow />
+        </Tooltip>
+      </Toggle.Content>
+    </Toggle>
   );
 });
 
 export const Click = asStaticStory(function Click() {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const open = !!anchorEl;
-
-  const handleClick = (e: MouseEvent<HTMLElement>) => {
-    setAnchorEl((p) => (p ? null : e.currentTarget));
-  };
-
   return (
-    <Fragment>
-      <Button onClick={handleClick}>Click me</Button>
-      <Tooltip anchorEl={anchorEl} open={open} placement="top">
-        <Tooltip.Content>Tooltip</Tooltip.Content>
-        <Tooltip.Arrow />
-      </Tooltip>
-    </Fragment>
+    <Toggle anchor triggerOn="click">
+      <Toggle.Trigger>
+        <Button>Click me</Button>
+      </Toggle.Trigger>
+      <Toggle.Content>
+        <Tooltip placement="top">
+          <Tooltip.Content>Tooltip</Tooltip.Content>
+          <Tooltip.Arrow />
+        </Tooltip>
+      </Toggle.Content>
+    </Toggle>
   );
 });
 
@@ -157,31 +149,21 @@ export const Colors = asStaticStory(() => {
   return (
     <Stack wrap className="items-center gap-4">
       {colors.map((color) => (
-        <ColorTooltip key={color} color={color} />
+        <Toggle key={color} anchor triggerOn="hover">
+          <Toggle.Trigger>
+            <Button>{color}</Button>
+          </Toggle.Trigger>
+          <Toggle.Content>
+            <Tooltip color={color} placement="top">
+              <Tooltip.Content>Tooltip</Tooltip.Content>
+              <Tooltip.Arrow />
+            </Tooltip>
+          </Toggle.Content>
+        </Toggle>
       ))}
     </Stack>
   );
 });
-
-function ColorTooltip({ color }: { color: Color }) {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const open = !!anchorEl;
-
-  return (
-    <Fragment>
-      <Button
-        onMouseEnter={(e) => setAnchorEl(e.currentTarget)}
-        onMouseLeave={() => setAnchorEl(null)}
-      >
-        {color}
-      </Button>
-      <Tooltip anchorEl={anchorEl} open={open} color={color} placement="top">
-        <Tooltip.Content>Tooltip</Tooltip.Content>
-        <Tooltip.Arrow />
-      </Tooltip>
-    </Fragment>
-  );
-}
 
 export const Placement = asStaticStory(() => {
   const placements = ["top", "end", "bottom", "start"] as const;
