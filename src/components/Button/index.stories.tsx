@@ -228,3 +228,14 @@ export const WithIcon = asStaticStory(() => (
     </Button>
   </Stack>
 ));
+
+export const SoftDisabled = asStaticStory(() => (
+  <Stack wrap className="items-center gap-4">
+    <Button color="success" disabled>
+      Disabled
+    </Button>
+    <Button color="success" softDisabled>
+      Soft Disabled (Clickable)
+    </Button>
+  </Stack>
+));

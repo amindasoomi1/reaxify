@@ -21,6 +21,7 @@ export type ButtonProps = {
   preventDefault?: boolean;
   closeModal?: boolean;
   closeDrawer?: boolean;
+  softDisabled?: boolean;
 };
 type Colors = {
   [key in Color]?: {
@@ -41,6 +42,7 @@ export default function Button<E extends ElementType = "button">({
   preventDefault = false,
   closeModal = false,
   closeDrawer = false,
+  softDisabled = false,
   className,
   onClick,
   children,
@@ -122,9 +124,6 @@ export default function Button<E extends ElementType = "button">({
     const colorResult = colors?.[color]?.[variant];
     return cn(colorResult, classesResult);
   }, [color, variant, classes?.color]);
-  const spinnerTextClass = useMemo(() => {
-    return colorClasses?.split(" ").find((e) => e.startsWith("text-"));
-  }, [colorClasses]);
   const sizeClasses = useMemo(() => {
     const sizes: Sizes = {
       sm: "text-sm py-1 px-3.5 [&_svg:not([class*='size-'])]:size-4",
@@ -134,19 +133,8 @@ export default function Button<E extends ElementType = "button">({
     };
     return [sizes?.[size], classes?.size?.[size]];
   }, [size, classes?.size]);
-  const loadingDisabledClasses = useMemo(() => {
-    if (loading)
-      return [
-        "disabled:opacity-100 disabled:cursor-wait disabled:text-transparent",
-        classes?.loading?.active,
-      ];
-    return [
-      "disabled:opacity-75 disabled:cursor-not-allowed",
-      classes?.loading?.inactive,
-    ];
-  }, [loading, classes?.loading]);
   const handleClick = (e: MouseEvent<HTMLElement>) => {
-    createRipple(e);
+    if (!softDisabled && !disabled && !loading) createRipple(e);
     closeModal && modalContext.dismiss();
     closeDrawer && drawerContext.dismiss();
     stopPropagation && e.stopPropagation();
@@ -158,28 +146,40 @@ export default function Button<E extends ElementType = "button">({
     <Component
       role="button"
       data-name="button"
+      data-soft-disabled={softDisabled || undefined}
+      disabled={disabled || loading || undefined}
       className={twMerge(
         "relative inline-flex items-center justify-center gap-1.5 no-underline whitespace-nowrap font-medium text-center rounded border border-border cursor-pointer transition-[box-shadow,opacity,color,background-color,border-color] [user-select:none] focus-visible:outline-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
         classes?.base,
         colorClasses,
         sizeClasses,
-        loadingDisabledClasses,
+        disabled && [
+          "disabled:opacity-75 disabled:cursor-not-allowed",
+          classes?.disabled,
+        ],
+        softDisabled && [
+          "data-soft-disabled:opacity-75 data-soft-disabled:cursor-not-allowed",
+          classes?.softDisabled,
+        ],
+        loading && ["disabled:cursor-wait", classes?.loading],
         className,
       )}
       onClick={handleClick}
-      disabled={disabled || loading}
       {...props}
     >
-      {children}
-      {loading && (
-        <span
-          className={cn(
-            "absolute inset-0 size-full flex items-center justify-center bg-transparent p-2 pointer-events-none",
-            spinnerTextClass,
-          )}
-        >
-          <Spinner size={size === "icon" ? "sm" : size} inheritColor />
+      {loading ? (
+        <span data-name="content-group" className="contents text-transparent">
+          {children}
         </span>
+      ) : (
+        children
+      )}
+      {loading && (
+        <Spinner
+          size={size === "icon" ? "sm" : size}
+          inheritColor
+          className="absolute aspect-square inset-0 m-auto pointer-events-none"
+        />
       )}
       <span
         data-name="ripple-group"

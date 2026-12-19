@@ -33,7 +33,9 @@ export type ThemeProviderContextType = {
       base: string;
       color: ColorClasses<Record<ButtonVariant, string>>;
       size: ButtonSizeClasses;
-      loading: ActiveClasses;
+      loading: string;
+      disabled: string;
+      softDisabled: string;
     };
     alert: {
       base: string;
