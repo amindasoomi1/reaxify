@@ -1,11 +1,6 @@
 import { asComponent, cn } from "@/helpers";
 import { useClasses } from "@/hooks";
-import {
-  AlertVariant,
-  ButtonVariant,
-  Color,
-  ComponentPropsWithAs,
-} from "@/types";
+import { AlertVariant, Color, ComponentPropsWithAs } from "@/types";
 import {
   Children,
   cloneElement,
@@ -205,11 +200,8 @@ function AlertAction<E extends ElementType = "div">({
 }: ComponentPropsWithAs<E>) {
   const classes = useClasses((c) => c.alert?.action?.base);
   const { variant, color } = useContext(AlertContext);
-  const buttonVariant: ButtonVariant = useMemo(() => {
-    if (variant === "solid") return "solid";
-    return "text";
-  }, [variant]);
   const enhancedChildren = useMemo(() => {
+    const buttonVariant = variant === "solid" ? "solid" : "text";
     return Children.map(children, (child) => {
       if (!isValidElement<{ children?: ReactNode }>(child)) return child;
       const childProps = child.props;
@@ -219,7 +211,7 @@ function AlertAction<E extends ElementType = "div">({
         color: buttonProps.color ?? color,
       });
     });
-  }, [children, buttonVariant, color]);
+  }, [children, variant, color]);
   const Component = asComponent(as, "div");
   return (
     <Component
