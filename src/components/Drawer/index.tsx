@@ -66,7 +66,7 @@ function Drawer<E extends ElementType = "div">({
 }: DrawerProps<E>) {
   const classes = useClasses((c) => c.drawer);
   const divRef = useRef<HTMLDivElement | null>(null);
-  const { tabIndex, ...transitionEvents } = useRestoreFocus(divRef, {
+  const { tabIndex, ...transitionEvents } = useRestoreFocus(divRef, open, {
     onEnter,
     onEntering,
     onEntered,

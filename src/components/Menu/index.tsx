@@ -56,7 +56,7 @@ const MenuContext = createContext<MenuContextType>({
 function Menu<E extends ElementType = "ul">({
   as,
   ref,
-  open,
+  open = false,
   duration = 300,
   onClose,
   onEnter,
@@ -76,7 +76,7 @@ function Menu<E extends ElementType = "ul">({
   const classes = useClasses((c) => c.menu.base);
   const offset = 16;
   const menuRef = useRef<HTMLUListElement | null>(null);
-  const { tabIndex, ...transitionEvents } = useRestoreFocus(menuRef, {
+  const { tabIndex, ...transitionEvents } = useRestoreFocus(menuRef, open, {
     onEnter,
     onEntering,
     onEntered,

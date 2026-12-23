@@ -1,25 +1,35 @@
+import { isServer } from "@/helpers";
 import { ToggleEventProps } from "@/types";
 import { RefObject, useRef } from "react";
 
 export default function useRestoreFocus<T extends HTMLElement>(
   ref: RefObject<T | null>,
+  open: boolean,
   events: Partial<ToggleEventProps>,
 ) {
   const activeElRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
-  const handleEnter = () => {
-    const active = document.activeElement;
+  if (open && !wasOpenRef.current) {
+    const active = isServer() ? null : document.activeElement;
     activeElRef.current =
       active instanceof HTMLElement && active !== document.body ? active : null;
-    console.log(activeElRef.current);
+  }
+  wasOpenRef.current = open;
 
-    ref.current?.focus();
+  const handleEnter = () => {
+    const node = ref.current;
+    if (!node?.contains(document.activeElement)) node?.focus();
     events.onEnter?.();
   };
+
   const handleExit = () => {
-    console.log(activeElRef.current);
-    const isConnected = activeElRef.current?.isConnected;
-    if (isConnected) activeElRef.current?.focus();
+    const target = activeElRef.current;
+    const active = document.activeElement;
+    const canRestore =
+      !active || active === document.body || !!ref.current?.contains(active);
+
+    if (canRestore && target?.isConnected) target.focus();
     activeElRef.current = null;
     events.onExit?.();
   };

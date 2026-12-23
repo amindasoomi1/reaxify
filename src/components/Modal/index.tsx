@@ -66,7 +66,7 @@ function Modal<E extends ElementType = "div">({
 }: ComponentPropsWithAs<E, ModalProps>) {
   const classes = useClasses((c) => c.modal.base);
   const divRef = useRef<HTMLDivElement | null>(null);
-  const { tabIndex, ...transitionEvents } = useRestoreFocus(divRef, {
+  const { tabIndex, ...transitionEvents } = useRestoreFocus(divRef, open, {
     onEnter,
     onEntering,
     onEntered,
