@@ -1,5 +1,5 @@
 import { asComponent, cn, getAnchorPointer } from "@/helpers";
-import { useClasses, usePreventableClose } from "@/hooks";
+import { useClasses, usePreventableClose, useRestoreFocus } from "@/hooks";
 import {
   ChildrenProps,
   ComponentPropsWithAs,
@@ -76,6 +76,14 @@ function Menu<E extends ElementType = "ul">({
   const classes = useClasses((c) => c.menu.base);
   const offset = 16;
   const menuRef = useRef<HTMLUListElement | null>(null);
+  const { tabIndex, ...transitionEvents } = useRestoreFocus(menuRef, {
+    onEnter,
+    onEntering,
+    onEntered,
+    onExit,
+    onExiting,
+    onExited,
+  });
   const positionRef = useRef<Position>({
     left: offset,
     right: offset,
@@ -150,8 +158,8 @@ function Menu<E extends ElementType = "ul">({
       window.removeEventListener("resize", handleResize);
     };
   }, [positionHandler]);
-  useImperativeHandle(ref, () => menuRef.current);
-  const Component = asComponent(as, "ul");
+  useImperativeHandle(ref, () => menuRef.current, []);
+  const Component = asComponent(as, "div");
   return (
     <Portal>
       <Transition
@@ -159,12 +167,8 @@ function Menu<E extends ElementType = "ul">({
         in={open}
         timeout={duration}
         unmountOnExit
-        onEnter={onEnter}
-        onEntering={onEntering}
-        onEntered={onEntered}
-        onExit={onExit}
-        onExiting={onExiting}
-        onExited={onExited}
+        mountOnEnter
+        {...transitionEvents}
       >
         {(state) => (
           <MenuContext.Provider
@@ -185,9 +189,10 @@ function Menu<E extends ElementType = "ul">({
                 data-open={open}
                 role="menu"
                 data-name="menu"
+                tabIndex={tabIndex}
                 style={{ transitionDuration: `${duration}ms` }}
                 className={twMerge(
-                  "w-fit min-w-52 bg-white shadow-lg rounded py-2 transition-[scale,opacity] absolute top-(--top) left-(--left) right-auto origin-top-left rtl:left-auto rtl:right-(--right) rtl:origin-top-right",
+                  "w-fit min-w-52 bg-white shadow-lg rounded py-2 transition-[scale,opacity] absolute top-(--top) left-(--left) right-auto origin-top-left rtl:left-auto rtl:right-(--right) rtl:origin-top-right focus-visible:outline-none",
                   classes,
                   transitionClasses[state],
                   className,
@@ -258,7 +263,7 @@ function MenuItem<E extends ElementType = "button">({
   };
   return (
     <Button
-      as={(as as ElementType) ?? "li"}
+      as={(as as ElementType) ?? "button"}
       color="light"
       variant="text"
       role="menuitem"
@@ -269,6 +274,7 @@ function MenuItem<E extends ElementType = "button">({
         className,
       )}
       onClick={handleClick as typeof onClick}
+      tabIndex={0}
       {...props}
     >
       {children}

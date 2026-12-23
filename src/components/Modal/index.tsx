@@ -1,5 +1,5 @@
 import { asComponent, cn } from "@/helpers";
-import { useClasses, usePreventableClose } from "@/hooks";
+import { useClasses, usePreventableClose, useRestoreFocus } from "@/hooks";
 import {
   ComponentPropsWithAs,
   Size,
@@ -66,6 +66,14 @@ function Modal<E extends ElementType = "div">({
 }: ComponentPropsWithAs<E, ModalProps>) {
   const classes = useClasses((c) => c.modal.base);
   const divRef = useRef<HTMLDivElement | null>(null);
+  const { tabIndex, ...transitionEvents } = useRestoreFocus(divRef, {
+    onEnter,
+    onEntering,
+    onEntered,
+    onExit,
+    onExiting,
+    onExited,
+  });
   const transitionClasses: TransitionClasses = {
     entering: "active opacity-100 pointer-events-auto",
     entered: "active opacity-100 pointer-events-auto",
@@ -74,7 +82,7 @@ function Modal<E extends ElementType = "div">({
     unmounted: "",
   };
   const dismiss = usePreventableClose({ preventClose, open, onClose });
-  useImperativeHandle(ref, () => divRef.current);
+  useImperativeHandle(ref, () => divRef.current, []);
   const Component = asComponent(as, "div");
   return (
     <Portal>
@@ -83,18 +91,15 @@ function Modal<E extends ElementType = "div">({
         in={open}
         timeout={duration}
         unmountOnExit
-        onEnter={onEnter}
-        onEntering={onEntering}
-        onEntered={onEntered}
-        onExit={onExit}
-        onExiting={onExiting}
-        onExited={onExited}
+        mountOnEnter
+        {...transitionEvents}
       >
         {(state) => (
           <Component
             ref={divRef}
             role="dialog"
             data-name="modal"
+            tabIndex={tabIndex}
             data-open={open}
             style={{ transitionDuration: `${duration}ms` }}
             className={twMerge(

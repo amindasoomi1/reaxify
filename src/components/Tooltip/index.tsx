@@ -326,6 +326,7 @@ function Tooltip({
         in={open}
         timeout={duration}
         unmountOnExit
+        mountOnEnter
         onEnter={onEnter}
         onEntering={onEntering}
         onEntered={onEntered}

@@ -1,5 +1,5 @@
 import { asComponent, cn } from "@/helpers";
-import { useClasses, usePreventableClose } from "@/hooks";
+import { useClasses, usePreventableClose, useRestoreFocus } from "@/hooks";
 import { ComponentPropsWithAs, ToggleEventProps, ToggleProps } from "@/types";
 import { TransitionClasses } from "@/types/internal";
 import {
@@ -66,6 +66,14 @@ function Drawer<E extends ElementType = "div">({
 }: DrawerProps<E>) {
   const classes = useClasses((c) => c.drawer);
   const divRef = useRef<HTMLDivElement | null>(null);
+  const { tabIndex, ...transitionEvents } = useRestoreFocus(divRef, {
+    onEnter,
+    onEntering,
+    onEntered,
+    onExit,
+    onExiting,
+    onExited,
+  });
   const transitionClasses: TransitionClasses = {
     entering: "active opacity-100 pointer-events-auto",
     entered: "active opacity-100 pointer-events-auto",
@@ -85,8 +93,9 @@ function Drawer<E extends ElementType = "div">({
     return [anchorResult, classesResult];
   }, [anchor, classes?.anchor]);
   const dismiss = usePreventableClose({ preventClose, open, onClose });
-  useImperativeHandle(ref, () => divRef.current);
+  useImperativeHandle(ref, () => divRef.current, []);
   const Component = asComponent(as, "div");
+
   return (
     <Portal>
       <Transition
@@ -94,12 +103,8 @@ function Drawer<E extends ElementType = "div">({
         in={open}
         timeout={duration}
         unmountOnExit
-        onEnter={onEnter}
-        onEntering={onEntering}
-        onEntered={onEntered}
-        onExit={onExit}
-        onExiting={onExiting}
-        onExited={onExited}
+        mountOnEnter
+        {...transitionEvents}
       >
         {(state) => (
           <Component
@@ -107,6 +112,7 @@ function Drawer<E extends ElementType = "div">({
             style={{ transitionDuration: `${duration}ms` }}
             role="dialog"
             data-name="drawer"
+            tabIndex={tabIndex}
             data-open={open}
             className={twMerge(
               "fixed size-full inset-0 flex z-10 bg-black/20 backdrop-blur transition-opacity [--drawer-ratio:1] rtl:[--drawer-ratio:-1]",
