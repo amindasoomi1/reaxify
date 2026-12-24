@@ -18,9 +18,9 @@ const portalElementStore = {
     listeners.add(cb);
     return () => {
       listeners.delete(cb);
-      const canRemove = listeners.size === 0 && !!portalId;
-      const element = document.getElementById(portalId || "");
-      if (canRemove && element) document.body.removeChild(element);
+      // const canRemove = listeners.size === 0 && !!portalId;
+      // const element = document.getElementById(portalId || "");
+      // if (canRemove && element) document.body.removeChild(element);
     };
   },
 };
